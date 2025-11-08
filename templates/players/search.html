@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Player{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-search"></i> Search Player</h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted mb-4">Enter your 4-digit player number to view your registration details.</p>
+
+                <form method="post" action="{% url 'search_player' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Player Number</label>
+                        <input type="text" class="form-control form-control-lg text-center"
+                               name="player_number"
+                               placeholder="Enter 4-digit number"
+                               pattern="[0-9]{4}"
+                               maxlength="4"
+                               required
+                               autofocus>
+                        <small class="text-muted">Example: 1234</small>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Registration
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

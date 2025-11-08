@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Player Registration - Netball System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-person-plus-fill"></i> Player Registration</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{% url 'register_player' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-person"></i> Full Name *</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-calendar"></i> Date of Birth *</label>
+                            <input type="date" class="form-control" name="date_of_birth" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-gender-ambiguous"></i> Gender *</label>
+                            <select class="form-select" name="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="bi bi-award"></i> Playing Position *</label>
+                            <select class="form-select" name="playing_position" required>
+                                <option value="">Select Position</option>
+                                <option value="GS">Goal Shooter (GS)</option>
+                                <option value="GA">Goal Attack (GA)</option>
+                                <option value="WA">Wing Attack (WA)</option>
+                                <option value="C">Centre (C)</option>
+                                <option value="WD">Wing Defence (WD)</option>
+                                <option value="GD">Goal Defence (GD)</option>
+                                <option value="GK">Goal Keeper (GK)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-building"></i> Institution Name (School/College/Village) *</label>
+                        <input type="text" class="form-control" name="institution_name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-image"></i> Photo (Optional - Default image will be used)</label>
+                        <input type="file" class="form-control" name="photo" accept="image/*">
+                        <small class="text-muted">Accepted formats: JPG, PNG, GIF</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label"><i class="bi bi-trophy"></i> Select Tournaments to Participate *</label>
+                        <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                            {% if tournaments %}
+                                {% for tournament in tournaments %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="tournaments" value="{{ tournament.id }}" id="tournament{{ tournament.id }}">
+                                    <label class="form-check-label" for="tournament{{ tournament.id }}">
+                                        <strong>{{ tournament.name }}</strong>
+                                        <small class="text-muted d-block">{{ tournament.start_date }} to {{ tournament.end_date }}</small>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted mb-0">No active tournaments available at the moment.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Register Player
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'search_player' %}" class="btn btn-outline-light">
+                <i class="bi bi-search"></i> Already Registered? Search Your Player Number
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

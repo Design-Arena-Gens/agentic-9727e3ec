@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card i {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+
+    .filter-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+    }
+
+    .player-table {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .table thead {
+        background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        color: white;
+    }
+
+    .badge-age {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+        <p class="text-light">Manage players, tournaments, and teams</p>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-people-fill"></i>
+            <div class="stat-value">{{ total_players }}</div>
+            <div>Total Players</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <i class="bi bi-trophy-fill"></i>
+            <div class="stat-value">{{ total_tournaments }}</div>
+            <div>Tournaments</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="bi bi-shield-fill"></i>
+            <div class="stat-value">{{ total_teams }}</div>
+            <div>Teams</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+            <i class="bi bi-person-x-fill"></i>
+            <div class="stat-value">{{ unassigned_players }}</div>
+            <div>Unassigned</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="filter-card">
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <a href="{% url 'manage_tournaments' %}" class="btn btn-primary w-100">
+                        <i class="bi bi-trophy"></i> Manage Tournaments
+                    </a>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <a href="{% url 'manage_teams' %}" class="btn btn-success w-100">
+                        <i class="bi bi-people"></i> Manage Teams
+                    </a>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <a href="/admin/" class="btn btn-secondary w-100">
+                        <i class="bi bi-gear"></i> Django Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-card">
+    <h5 class="mb-3"><i class="bi bi-funnel"></i> Filter Players</h5>
+    <form method="get" id="filterForm">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Age Category</label>
+                <select class="form-select" name="age" onchange="this.form.submit()">
+                    <option value="">All Ages</option>
+                    {% for category in age_categories %}
+                    <option value="{{ category }}" {% if age_filter == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2 mb-3">
+                <label class="form-label">Gender</label>
+                <select class="form-select" name="gender" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    <option value="M" {% if gender_filter == 'M' %}selected{% endif %}>Male</option>
+                    <option value="F" {% if gender_filter == 'F' %}selected{% endif %}>Female</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Tournament</label>
+                <select class="form-select" name="tournament" onchange="this.form.submit()">
+                    <option value="">All Tournaments</option>
+                    {% for tournament in tournaments %}
+                    <option value="{{ tournament.id }}" {% if tournament_filter == tournament.id|stringformat:"s" %}selected{% endif %}>
+                        {{ tournament.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Team</label>
+                <select class="form-select" name="team" onchange="this.form.submit()">
+                    <option value="">All Teams</option>
+                    {% for team in teams %}
+                    <option value="{{ team.id }}" {% if team_filter == team.id|stringformat:"s" %}selected{% endif %}>
+                        {{ team.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-9 mb-3">
+                <label class="form-label">Search</label>
+                <input type="text" class="form-control" name="search" placeholder="Search by name, player number, or institution" value="{{ search_query }}">
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </div>
+
+        {% if age_filter or gender_filter or tournament_filter or team_filter or search_query %}
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle"></i> Clear Filters
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Players Table -->
+<div class="player-table">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Player #</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Position</th>
+                    <th>Institution</th>
+                    <th>Team</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                <tr id="player-row-{{ player.id }}">
+                    <td><strong>{{ player.player_number }}</strong></td>
+                    <td>{{ player.name }}</td>
+                    <td>
+                        <span class="badge badge-age bg-info">{{ player.calculate_age }} yrs</span><br>
+                        <small class="text-muted">{{ player.get_age_category }}</small>
+                    </td>
+                    <td>{{ player.get_gender_display }}</td>
+                    <td>{{ player.get_playing_position_display }}</td>
+                    <td>{{ player.institution_name }}</td>
+                    <td id="team-cell-{{ player.id }}">
+                        {% if player.team %}
+                        <span class="badge bg-success">{{ player.team.name }}</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">Not Assigned</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#assignModal{{ player.id }}">
+                            <i class="bi bi-pencil"></i> Assign
+                        </button>
+                    </td>
+                </tr>
+
+                <!-- Assign Modal -->
+                <div class="modal fade" id="assignModal{{ player.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Assign Team - {{ player.name }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form hx-post="{% url 'assign_player_to_team' player.id %}"
+                                      hx-target="#team-cell-{{ player.id }}"
+                                      hx-swap="innerHTML">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label class="form-label">Select Team</label>
+                                        <select class="form-select" name="team_id">
+                                            <option value="">-- Remove from team --</option>
+                                            {% for team in teams %}
+                                            <option value="{{ team.id }}" {% if player.team.id == team.id %}selected{% endif %}>
+                                                {{ team.name }} ({{ team.tournament.name }})
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check"></i> Assign
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                        <p class="mt-3">No players found matching the criteria.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // HTMX response handler for team assignment
+    document.body.addEventListener('htmx:afterSwap', function(event) {
+        if (event.detail.xhr.response) {
+            try {
+                const response = JSON.parse(event.detail.xhr.response);
+                if (response.success) {
+                    // Update the cell with the new team name
+                    const teamCell = event.target;
+                    if (response.team_name === 'Not Assigned') {
+                        teamCell.innerHTML = '<span class="badge bg-warning text-dark">Not Assigned</span>';
+                    } else {
+                        teamCell.innerHTML = `<span class="badge bg-success">${response.team_name}</span>`;
+                    }
+                    // Close the modal
+                    const modals = document.querySelectorAll('.modal.show');
+                    modals.forEach(modal => {
+                        const bsModal = bootstrap.Modal.getInstance(modal);
+                        if (bsModal) bsModal.hide();
+                    });
+                }
+            } catch (e) {
+                console.error('Error parsing response:', e);
+            }
+        }
+    });
+</script>
+{% endblock %}

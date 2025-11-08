@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Tournaments{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-trophy-fill"></i> Manage Tournaments</h2>
+        <p class="text-light">Create and manage tournaments</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-light">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+        <a href="/admin/tournaments/tournament/add/" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Create New Tournament
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    {% for tournament in tournaments %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header {% if tournament.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                <h5 class="mb-0">{{ tournament.name }}</h5>
+            </div>
+            <div class="card-body">
+                <p><i class="bi bi-calendar"></i> <strong>Start:</strong> {{ tournament.start_date }}</p>
+                <p><i class="bi bi-calendar-check"></i> <strong>End:</strong> {{ tournament.end_date }}</p>
+                <p><i class="bi bi-file-text"></i> {{ tournament.description|truncatewords:20 }}</p>
+
+                <hr>
+
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4>{{ tournament.player_count }}</h4>
+                        <small class="text-muted">Players</small>
+                    </div>
+                    <div class="col-6">
+                        <h4>{{ tournament.team_count }}</h4>
+                        <small class="text-muted">Teams</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="/admin/tournaments/tournament/{{ tournament.id }}/change/" class="btn btn-sm btn-primary">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                {% if tournament.is_active %}
+                <span class="badge bg-success float-end">Active</span>
+                {% else %}
+                <span class="badge bg-secondary float-end">Inactive</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                <h4 class="mt-3">No Tournaments Yet</h4>
+                <p class="text-muted">Create your first tournament to get started.</p>
+                <a href="/admin/tournaments/tournament/add/" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Create Tournament
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
